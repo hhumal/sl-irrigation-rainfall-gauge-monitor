@@ -152,14 +152,22 @@ def save_to_individual_csvs(records):
                         
             # Combine old and new, then drop duplicates
             combined_df = pd.concat([existing_df, new_df])
-            if 'OBJECTID' in combined_df.columns:
-                combined_df = combined_df.drop_duplicates(subset=['OBJECTID'], keep='last')
+            
+            # Find column names (case-insensitive)
+            creation_date_col = next((col for col in combined_df.columns if col.lower() == 'creationdate'), None)
+            obj_id_col = next((col for col in combined_df.columns if col.lower() == 'objectid'), None)
+            
+            # Deduplicate by Time (CreationDate) first, fallback to ObjectID, then all columns
+            if creation_date_col:
+                combined_df = combined_df.drop_duplicates(subset=[creation_date_col], keep='last')
+            elif obj_id_col:
+                combined_df = combined_df.drop_duplicates(subset=[obj_id_col], keep='last')
             else:
                 combined_df = combined_df.drop_duplicates(keep='last')
                 
-            # Sort by CreationDate if the column exists
-            if 'CreationDate' in combined_df.columns:
-                combined_df = combined_df.sort_values(by='CreationDate')
+            # Sort by CreationDate (case-insensitive check)
+            if creation_date_col:
+                combined_df = combined_df.sort_values(by=creation_date_col)
                 
             combined_df.to_csv(filepath, index=False)
             new_rows = len(combined_df) - len(existing_df)
@@ -167,9 +175,21 @@ def save_to_individual_csvs(records):
         else:
             # File doesn't exist, just save the new data
             
-            # Sort by CreationDate if the column exists before saving
-            if 'CreationDate' in new_df.columns:
-                new_df = new_df.sort_values(by='CreationDate')
+            # Find column names for new data
+            creation_date_col = next((col for col in new_df.columns if col.lower() == 'creationdate'), None)
+            obj_id_col = next((col for col in new_df.columns if col.lower() == 'objectid'), None)
+            
+            # Deduplicate new data by time as well
+            if creation_date_col:
+                new_df = new_df.drop_duplicates(subset=[creation_date_col], keep='last')
+            elif obj_id_col:
+                new_df = new_df.drop_duplicates(subset=[obj_id_col], keep='last')
+            else:
+                new_df = new_df.drop_duplicates(keep='last')
+            
+            # Sort by CreationDate before saving
+            if creation_date_col:
+                new_df = new_df.sort_values(by=creation_date_col)
                 
             new_df.to_csv(filepath, index=False)
             print(f" -> Created {filename} ({len(new_df)} rows)")
