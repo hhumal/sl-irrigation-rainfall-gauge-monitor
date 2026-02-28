@@ -8,7 +8,7 @@ Developed to bridge the gap between ephemeral real-time dashboards and the need 
 
 ## 🔬 Project Context & Objectives
 
-Real-time hydrological dashboards often display critical current data but lack accessible historical download capabilities. For academic research—particularly in climate resilience, flood warning modeling, and watershed behavior analysis—historical time-series data is paramount. 
+Real-time hydrological dashboards often display critical current data but lack accessible historical download capabilities. For academic research, particularly in climate resilience, flood warning modeling, and watershed behavior analysis, historical time-series data is paramount. 
 
 **HydroSync-SL** autonomously interrogates the underlying ArcGIS REST APIs, paginates through spatial datasets, standardizes temporal artifacts, and builds continuous, deduplicated CSV archives for individual river basins and gauge stations.
 
