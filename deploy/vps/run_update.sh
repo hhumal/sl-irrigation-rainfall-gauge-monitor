@@ -42,7 +42,10 @@ fi
 
 remote="$(git remote get-url origin 2>/dev/null || true)"
 case "$remote" in
-  git@* | ssh://*)
+  https://* | http://*)
+    echo "push skipped: origin is '$remote' (configure a deploy-key SSH remote to enable)"
+    ;;
+  *)
     for attempt in 1 2 3; do
       if git push; then
         date -u +%s >"$STATE_FILE"
@@ -53,8 +56,5 @@ case "$remote" in
     done
     echo "push failed after 3 attempts" >&2
     exit 1
-    ;;
-  *)
-    echo "push skipped: origin is '$remote' (configure a deploy-key SSH remote to enable)"
     ;;
 esac
