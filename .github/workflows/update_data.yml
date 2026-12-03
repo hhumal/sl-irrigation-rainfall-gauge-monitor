@@ -2,12 +2,8 @@ name: Update Gauge Data
 
 # This controls when the workflow will run
 on:
-  schedule:
-    # At minute 17 past hour 4, 12, and 20.
-    # You can change this cron syntax to run more or less frequently.
-    - cron: '17 4,12,20 * * *'
-  
-  # This allows you to run this workflow manually from the Actions tab
+  # Scheduled collection runs on the VPS (deploy/vps/run_update.sh + cron).
+  # Manual dispatch only, so GitHub does not race the VPS writer.
   workflow_dispatch:
 
 # Grant permissions to allow the action to push commits back to your repo
